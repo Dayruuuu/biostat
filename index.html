@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>醫藥生物統計互動教室</title>
+<meta name="description" content="為醫藥衛生領域大學生與研究生設計的互動式生物統計學習網站">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f5c63'/><path d='M4 24C11 24 11 8 16 8s5 16 12 16' fill='none' stroke='white' stroke-width='2.5'/></svg>">
+<script>try { const t = localStorage.getItem('biostat-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="vendor/katex/katex.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar">
+  <button id="menu" aria-expanded="false" aria-controls="sidebar">目錄</button>
+  <a class="brand" href="#/">醫藥生物統計互動教室</a>
+  <button id="theme"></button>
+</header>
+<aside id="sidebar">
+  <div class="search">
+    <label for="q">搜尋</label>
+    <input id="q" type="search" placeholder="例如 p 值、Cox、樣本數" autocomplete="off">
+  </div>
+  <div id="results" aria-live="polite" hidden></div>
+  <nav id="nav" aria-label="章節導覽"></nav>
+</aside>
+<main id="main" tabindex="-1"></main>
+<div id="tip" role="tooltip" hidden></div>
+<noscript>本網站的互動內容需要啟用 JavaScript。</noscript>
+<script src="vendor/katex/katex.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/chapters/refs.js"></script>
+<script src="js/chapters/1-foundation.js"></script>
+<script src="js/chapters/2-comparison.js"></script>
+<script src="js/chapters/3-models.js"></script>
+<script src="js/chapters/4-design.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

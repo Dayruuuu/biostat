@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>統計核心測試</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;margin:2rem;color-scheme:light dark}td,th{padding:.3rem .7rem;border-bottom:1px solid #8885;text-align:left;font-family:monospace;overflow-wrap:anywhere}.bad{color:#c22;font-weight:bold}</style></head>
+<body><h1>統計核心與 R 的比對</h1><p id="s"></p><table><thead><tr><th>結果</th><th>運算式</th><th>R</th><th>本站</th></tr></thead><tbody id="t"></tbody></table>
+<script src="../js/stats.js"></script><script src="reference.js"></script><script src="run.js"></script>
+<script>
+const bad = RESULTS.filter(r => !r.ok);
+s.textContent = bad.length ? `${bad.length} 項不符` : `全部 ${RESULTS.length} 項通過`; if (bad.length) s.className = 'bad';
+[...bad, ...RESULTS.filter(r => r.ok)].forEach(r => { const tr = t.insertRow(); if (!r.ok) tr.className = 'bad'; [r.ok ? '通過' : '不符', r.js.slice(0, 140), String(r.r), String(r.got)].forEach(v => tr.insertCell().textContent = v); });
+</script></body></html>
