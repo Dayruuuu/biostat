@@ -1,6 +1,8 @@
 # 醫藥生物統計互動教室
 
-用瀏覽器開啟 `index.html` 即可使用。不需安裝、不需網路、不需建置步驟。
+線上版：<https://dayruuuu.github.io/biostat/>
+
+離線使用：下載整個資料夾，用瀏覽器開啟 `index.html`。不需安裝、不需網路、不需建置步驟。
 
 若瀏覽器限制本機檔案，可在此資料夾執行 `python3 -m http.server 8766`，再開啟 <http://localhost:8766>。
 
