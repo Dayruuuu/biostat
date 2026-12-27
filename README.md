@@ -13,7 +13,7 @@
 | `js/stats.js` | 統計計算（純函式） |
 | `js/ui.js` | 圖表、公式、互動元件 |
 | `js/app.js` | 章節排版、導覽、搜尋、深淺色 |
-| `js/chapters/` | 18 章內容與參考資料 `refs.js` |
+| `js/chapters/` | 22 章內容與參考資料 `refs.js` |
 | `vendor/katex/` | KaTeX 0.15.3（MIT 授權），唯一的外部套件 |
 | `test/` | 與 R 的比對 |
 
@@ -21,9 +21,9 @@
 
 ## 測試
 
-用瀏覽器開啟 `test/index.html`，會將 113 項結果與 R 的參考值比較。
+用瀏覽器開啟 `test/index.html`，會將 126 項結果與 R 的參考值比較。
 
-修改 `test/reference.R` 後，重新產生參考值（需 survival、pwr、car、DescTools、mvtnorm、pROC、rstatix、jsonlite）：
+修改 `test/reference.R` 後，重新產生參考值（需 survival、pwr、car、DescTools、mvtnorm、pROC、rstatix、boot、jsonlite）：
 
 ```bash
 Rscript test/reference.R

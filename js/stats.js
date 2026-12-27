@@ -392,5 +392,32 @@ const Stats = (() => {
     return { fixed, random: pool(tau2), Q, df: k - 1, pQ: chiSf(Q, k - 1), I2: Q > 0 ? max(0, (Q - (k - 1)) / Q) : 0, tau2 };
   };
 
-  return { lgamma, normPdf, normSf, normCdf, normUp, tSf, tPdf, tUp, chiSf, chiPdf, chiUp, fSf, fPdf, fUp, binomPmf, binomCdf, poisPmf, poisCdf, nctCdf, ncfSf, tukeySf, tukeyUp, rng, sum, mean, variance, sd, quantile, median, describe, ranks, summ, tOne, tTwo, anova, welchAnova, levene, padjust, posthoc, mannWhitney, signedRank, kruskal, wilson, wald, propDiff, chisq, fisher, twoByTwo, mcnemar, corr, spearman, blandAltman, ols, logistic, roc, km, logrank, cox, powerT, powerPaired, powerAnova, powerProp, solveN, nEvents, nCorr, nNIMean, nNIProp, seqCross, seqBounds, be, meta };
+  /* ---------- Bootstrap 與蒙地卡羅 ---------- */
+  const bca = (reps, est, u, conf = 0.95) => {   // u：各觀察值的影響值除以 n（jackknife）
+    const z0 = -normUp(reps.filter(v => v < est).length / reps.length), a = sum(u.map(v => v ** 3)) / (6 * sum(u.map(v => v * v)) ** 1.5), z = normUp((1 - conf) / 2);
+    const at = q => quantile(reps, normCdf(z0 + (z0 + q) / (1 - a * (z0 + q))));
+    return { z0, a, lo: at(-z), hi: at(z) };
+  };
+  /* groups：一組或兩組資料，各組分開重抽；stat(groups) 回傳一個數字 */
+  const bootstrap = (groups, stat, B, u, conf = 0.95) => {
+    need(groups.every(g => g.length >= 3), '每組至少需要 3 筆資料');
+    const est = stat(groups), reps = [...Array(B)].map(() => stat(groups.map(g => g.map(() => g[floor(u() * g.length)]))));
+    need(Number.isFinite(est) && reps.every(Number.isFinite) && sd(reps) > 0, '重抽結果沒有變異或無法計算，請檢查資料');
+    const infl = groups.flatMap((g, k) => { const j = g.map((_, i) => stat(groups.map((h, m) => m === k ? h.filter((_, q) => q !== i) : h))), m = mean(j); return j.map(v => (g.length - 1) * (m - v) / g.length); });
+    return { est, reps, se: sd(reps), bias: mean(reps) - est, lo: quantile(reps, (1 - conf) / 2), hi: quantile(reps, (1 + conf) / 2), infl };
+  };
+  /* 一室模式、間歇輸注、穩定狀態：游離濃度高於 MIC 的時間占給藥間隔的比例 */
+  const fTmic = (dose, tau, tinf, cl, v, mic) => {
+    const k = cl / v, css = dose / tinf / cl, mx = css * (1 - exp(-k * tinf)) / (1 - exp(-k * tau)), mn = mx * exp(-k * (tau - tinf));
+    if (mx <= mic) return 0;
+    return (tinf - (mn >= mic ? 0 : log((css - mn) / (css - mic)) / k) + min(tau - tinf, log(mx / mic) / k)) / tau;
+  };
+
+  /* ---------- 資訊準則與貝氏估計 ---------- */
+  const ic = (m2ll, k, n) => { const aic = m2ll + 2 * k; return { aic, aicc: n > k + 1 ? aic + 2 * k * (k + 1) / (n - k - 1) : null, bic: m2ll + k * log(n) }; };
+  const betaPdf = (x, a, b) => x <= 0 || x >= 1 ? 0 : exp(lgamma(a + b) - lgamma(a) - lgamma(b) + (a - 1) * log(x) + (b - 1) * log(1 - x));
+  const betaUp = (q, a, b) => { let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ibeta(m, a, b) < 1 - q ? lo = m : hi = m; } return (lo + hi) / 2; };
+  const bayesNorm = (m0, s0, x, s) => { const p0 = 1 / (s0 * s0), p1 = 1 / (s * s), w = p1 / (p0 + p1); return { m: w * x + (1 - w) * m0, s: 1 / sqrt(p0 + p1), w }; };
+
+  return { lgamma, normPdf, normSf, normCdf, normUp, tSf, tPdf, tUp, chiSf, chiPdf, chiUp, fSf, fPdf, fUp, binomPmf, binomCdf, poisPmf, poisCdf, nctCdf, ncfSf, tukeySf, tukeyUp, rng, sum, mean, variance, sd, quantile, median, describe, ranks, summ, tOne, tTwo, anova, welchAnova, levene, padjust, posthoc, mannWhitney, signedRank, kruskal, wilson, wald, propDiff, chisq, fisher, twoByTwo, mcnemar, corr, spearman, blandAltman, ols, logistic, roc, km, logrank, cox, powerT, powerPaired, powerAnova, powerProp, solveN, nEvents, nCorr, nNIMean, nNIProp, seqCross, seqBounds, be, meta, bca, bootstrap, fTmic, ic, betaPdf, betaCdf: ibeta, betaUp, bayesNorm };
 })();

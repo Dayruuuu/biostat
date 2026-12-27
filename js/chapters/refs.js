@@ -41,5 +41,18 @@ const REFS = {
   jt: { text: 'Jennison C, Turnbull BW. Group Sequential Methods with Applications to Clinical Trials. Boca Raton: Chapman & Hall/CRC; 2000.' },
   schuirmann: { text: 'Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. J Pharmacokinet Biopharm. 1987;15(6):657-680.', url: doi('10.1007/BF01068419') },
   dl: { text: 'DerSimonian R, Laird N. Meta-analysis in clinical trials. Control Clin Trials. 1986;7(3):177-188.', url: doi('10.1016/0197-2456(86)90046-2') },
-  cochrane: { text: 'Higgins JPT, Thomas J, Chandler J, et al., editors. Cochrane Handbook for Systematic Reviews of Interventions. Cochrane.', url: 'https://training.cochrane.org/handbook' }
+  cochrane: { text: 'Higgins JPT, Thomas J, Chandler J, et al., editors. Cochrane Handbook for Systematic Reviews of Interventions. Cochrane.', url: 'https://training.cochrane.org/handbook' },
+  efron: { text: 'Efron B. Bootstrap methods: another look at the jackknife. Ann Stat. 1979;7(1):1-26.', url: doi('10.1214/aos/1176344552') },
+  efrontib: { text: 'Efron B, Tibshirani RJ. An Introduction to the Bootstrap. New York: Chapman & Hall; 1993.', url: doi('10.1201/9780429246593') },
+  carpenter: { text: 'Carpenter J, Bithell J. Bootstrap confidence intervals: when, which, what? A practical guide for medical statisticians. Stat Med. 2000;19(9):1141-1164.', url: 'https://pubmed.ncbi.nlm.nih.gov/10797513/' },
+  metropolis: { text: 'Metropolis N, Ulam S. The Monte Carlo method. J Am Stat Assoc. 1949;44(247):335-341.', url: doi('10.1080/01621459.1949.10483310') },
+  morris: { text: 'Morris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. Stat Med. 2019;38(11):2074-2102.', url: doi('10.1002/sim.8086') },
+  roberts: { text: 'Roberts JA, Kirkpatrick CMJ, Lipman J. Monte Carlo simulations: maximizing antibiotic pharmacokinetic data to optimize clinical practice for critically ill patients. J Antimicrob Chemother. 2011;66(2):227-231.', url: doi('10.1093/jac/dkq449') },
+  akaike: { text: 'Akaike H. A new look at the statistical model identification. IEEE Trans Automat Contr. 1974;19(6):716-723.', url: doi('10.1109/TAC.1974.1100705') },
+  schwarz: { text: 'Schwarz G. Estimating the dimension of a model. Ann Stat. 1978;6(2):461-464.', url: doi('10.1214/aos/1176344136') },
+  burnham: { text: 'Burnham KP, Anderson DR. Multimodel inference: understanding AIC and BIC in model selection. Sociol Methods Res. 2004;33(2):261-304.', url: doi('10.1177/0049124104268644') },
+  bauer: { text: 'Bauer RJ. NONMEM tutorial part I: description of commands and options, with simple examples of population analysis. CPT Pharmacometrics Syst Pharmacol. 2019;8(8):525-537.', url: doi('10.1002/psp4.12404') },
+  bda: { text: 'Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB. Bayesian Data Analysis. 3rd ed. Boca Raton: CRC Press; 2013.', url: doi('10.1201/b16018') },
+  spiegel: { text: 'Spiegelhalter DJ, Abrams KR, Myles JP. Bayesian Approaches to Clinical Trials and Health-Care Evaluation. Chichester: Wiley; 2004.', url: doi('10.1002/0470092602') },
+  savic: { text: 'Savic RM, Karlsson MO. Importance of shrinkage in empirical Bayes estimates for diagnostics: problems and solutions. AAPS J. 2009;11(3):558-569.', url: doi('10.1208/s12248-009-9133-0') }
 };

@@ -91,5 +91,24 @@ se <- sqrt(2 * log(1 + .25^2) / 24); add("be(0.95,0.25,24).lo", .95 * exp(-qt(.9
 yi <- c(-.51, -.22, -.35, .05, -.6); si <- c(.2, .15, .25, .18, .3); w0 <- 1/si^2; mf <- weighted.mean(yi, w0); Q <- sum(w0 * (yi - mf)^2); t2 <- max(0, (Q - 4) / (sum(w0) - sum(w0^2) / sum(w0))); w1 <- 1 / (si^2 + t2); M <- sprintf("meta(%s,%s)", v(yi), v(si))
 add(paste0(M, ".fixed.est"), mf); add(paste0(M, ".Q"), Q); add(paste0(M, ".tau2"), t2); add(paste0(M, ".random.est"), weighted.mean(yi, w1)); add(paste0(M, ".random.se"), 1 / sqrt(sum(w1)))
 
+## Bootstrap 與蒙地卡羅
+bx <- c(2,3,3,4,4,5,5,6,6,7,8,9,10,12,14,15,18,22,30,45); set.seed(1); bb <- boot::boot(bx, function(d, i) mean(d[i]), 499); reps <- as.numeric(bb$t); L <- boot::empinf(data = bx, statistic = function(d, i) mean(d[i]), type = "jack", stype = "i")
+a <- sum(L^3) / (6 * sum(L^2)^1.5); z0 <- qnorm(mean(reps < mean(bx))); zz <- z0 + qnorm(c(.025, .975)); BC <- sprintf("bca(%s,%s,%s)", v(reps), mean(bx), v(L / length(bx)))
+add(paste0(BC, ".a"), a); add(paste0("[", BC, ".lo,", BC, ".hi]"), quantile(reps, pnorm(z0 + zz / (1 - a * zz))))
+add(sprintf("bootstrap([%s],g=>mean(g[0]),50,rng(1)).infl", v(bx)), L / length(bx))
+pct <- quantile(replicate(2e5, mean(sample(bx, replace = TRUE))), c(.025, .975)); add(sprintf("(r=>[r.lo,r.hi])(bootstrap([%s],g=>mean(g[0]),40000,rng(1)))", v(bx)), pct, 0.015)  # 隨機結果，容許 1.5%
+conc <- function(t, dose, tau, ti, cl, V) { k <- cl / V; rowSums(sapply(0:60, function(j) { s <- t + j * tau; dose / ti / cl * (1 - exp(-k * pmin(s, ti))) * exp(-k * pmax(s - ti, 0)) })) }  # 逐劑疊加，獨立於封閉解
+gt <- (seq_len(4e5) - .5) / 4e5 * 8
+add("[fTmic(1000,8,0.5,10,20,4),fTmic(1000,8,3,10,20,4),fTmic(1000,8,3,4,20,4)]", c(mean(conc(gt, 1000, 8, .5, 10, 20) > 4), mean(conc(gt, 1000, 8, 3, 10, 20) > 4), mean(conc(gt, 1000, 8, 3, 4, 20) > 4)), 1e-5)
+add("fTmic(1000,8,3,10,20,40)", mean(conc(gt, 1000, 8, 3, 10, 20) > 40), 1e-9)
+
+## 資訊準則與貝氏估計
+bw <- MASS::birthwt; gm <- glm(low ~ lwt + age, binomial, bw); LX <- paste0("[", paste(sprintf("[1,%s,%s]", bw$lwt, bw$age), collapse = ","), "]")
+add(sprintf("(m=>{const r=ic(-2*m.ll,3,189);return [r.aic,r.bic]})(logistic(%s,%s))", LX, v(bw$low)), c(AIC(gm), BIC(gm)))
+lf <- lm(bwt ~ lwt, bw); add(sprintf("(m=>ic(189*(Math.log(2*Math.PI*sum(m.res.map(e=>e*e))/189)+1),3,189).aic)(ols(%s,%s))", paste0("[", paste(sprintf("[1,%s]", bw$lwt), collapse = ","), "]"), v(bw$bwt)), AIC(lf)); add("ic(100,4,20).aicc", 108 + 40 / 15)
+add("[betaPdf(0.3,6,14),betaPdf(0.02,0.5,3)]", dbeta(c(.3, .02), c(6, .5), c(14, 3))); add("[betaUp(0.975,14,26),betaUp(0.025,14,26),betaUp(0.025,0.5,30)]", c(qbeta(c(.025, .975), 14, 26), qbeta(.975, .5, 30)), 1e-8); add("1-betaCdf(0.3,14,26)", 1 - pbeta(.3, 14, 26), 1e-10)
+o2 <- log(1.09); s2 <- log(1 + .15^2); op <- optimize(function(e) (log(40) - log(100 / (4 * exp(e))))^2 / s2 + e^2 / o2, c(-3, 3), tol = 1e-10)$minimum
+add(sprintf("Math.exp(bayesNorm(Math.log(4),%.15g,Math.log(2.5),%.15g).m)", sqrt(o2), sqrt(s2)), 4 * exp(op))
+
 writeLines(paste0("const REFERENCE = ", toJSON(ref, auto_unbox = TRUE, digits = NA), ";"), "test/reference.js")
 cat(length(ref), "項參考值已寫入\n")

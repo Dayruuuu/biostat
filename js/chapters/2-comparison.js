@@ -208,7 +208,7 @@ $$\mathrm{FWER}=1-(1-\alpha)^m$$
     inputs: [{ id: 'g', type: 'area', rows: 4, label: '資料', value: '安慰劑: 0.2, 0.4, 0.1, 0.5, 0.3, 0.2\n低劑量: 0.6, 0.8, 0.5, 0.9, 0.7, 0.4\n高劑量: 1.1, 0.9, 1.3, 1.0, 0.8, 1.2' }],
     run(v) {
       const g = groups(v.g), x = g.map(a => a.x), r = S.anova(x), ph = S.posthoc(x), okW = x.every(a => S.variance(a) > 0), w = okW && S.welchAnova(x), l = S.levene(x), n = d => `${g[d.j].name} − ${g[d.i].name}`, L = Math.max(...ph.map(d => Math.max(Math.abs(d.lo), Math.abs(d.hi)))) * 1.1;
-      return { plots: [forest(ph.map(d => ({ name: n(d), est: d.diff, lo: d.lo, hi: d.hi })), { x: [-L, L], ref: 0, xlab: '平均差異與 Tukey 95% 同時信賴區間', left: 145 })], stats: [[`$F_{${r.df1},${r.df2}}$`, f(r.F)], ['p 值', pv(r.p)], ['$\\eta^2$', f(r.eta2)], ['$\\omega^2$', f(r.omega2)], ['Welch ANOVA p', w ? pv(w.p) : '—'], ['變異數同質性 p（Brown–Forsythe）', pv(l.p)]],
+      return { plots: [forest(ph.map(d => ({ name: n(d), est: d.diff, lo: d.lo, hi: d.hi })), { x: [-L, L], ref: 0, xlab: '平均差異（Tukey 95% CI）', left: 145 })], stats: [[`$F_{${r.df1},${r.df2}}$`, f(r.F)], ['p 值', pv(r.p)], ['$\\eta^2$', f(r.eta2)], ['$\\omega^2$', f(r.omega2)], ['Welch ANOVA p', w ? pv(w.p) : '—'], ['變異數同質性 p（Brown–Forsythe）', pv(l.p)]],
         table: { head: ['比較', '差異', 'Tukey 95% CI', '未校正 p', 'Tukey p', 'Holm p', 'Bonferroni p'], rows: ph.map(d => [n(d), f(d.diff), ci(d.lo, d.hi), pv(d.raw), pv(d.tukey), pv(d.holm), pv(d.bonf)]) } };
     }
   }, {

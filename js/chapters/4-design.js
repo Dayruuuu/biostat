@@ -144,7 +144,7 @@ $$\text{Pocock: }|Z_k|\ge c_P\qquad \text{O'Brien–Fleming: }|Z_k|\ge c_{OF}\sq
   }, {
     title: '生體相等性（2×2 交叉）', desc: '由論文報告的 GMR 與個體內 CV 還原 90% CI，並進行 TOST。',
     inputs: [num('g', 'GMR（%）', 96, { min: 10, max: 1000 }), num('c', '個體內 CV（%）', 22, { min: 0.1, max: 300 }), num('n', '總人數（兩序列平衡）', 24, { min: 4, int: true })],
-    run(v) { const r = S.be(v.g / 100, v.c / 100, v.n), ok = r.lo >= .8 && r.hi <= 1.25; return { plots: [forest([{ name: 'GMR', est: v.g / 100, ...r, col: ok ? 1 : 2 }], { x: [Math.min(.65, r.lo * .95), Math.max(1.55, r.hi * 1.05)], logx: true, xt: [[.5, '50%'], [.65, '65%'], [.8, '80%'], [1, '100%'], [1.25, '125%'], [1.55, '155%'], [2, '200%']].filter(t => t[0] >= Math.min(.65, r.lo * .95) && t[0] <= Math.max(1.55, r.hi * 1.05)), xlab: '試驗／對照（對數尺度）', left: 55, extra: p => { p.v(.8).v(1.25); } })], stats: [['90% CI', `${pct(r.lo, 2)} 至 ${pct(r.hi, 2)}`], ['TOST p 值', pv(r.p)], ['結論', ok ? '符合 80.00 至 125.00%' : '未符合']], say: ok ? '' : '未符合不代表兩製劑不相等；也可能是個體內變異大而人數不足。' }; }
+    run(v) { const r = S.be(v.g / 100, v.c / 100, v.n), ok = r.lo >= .8 && r.hi <= 1.25; return { plots: [forest([{ name: 'GMR', est: v.g / 100, ...r, col: ok ? 1 : 2 }], { x: [Math.min(.65, r.lo * .95), Math.max(1.7, r.hi * 1.05)], logx: true, xt: [[.5, '50%'], [.65, '65%'], [.8, '80%'], [1, '100%'], [1.25, '125%'], [1.55, '155%'], [2, '200%']].filter(t => t[0] >= Math.min(.65, r.lo * .95) && t[0] <= Math.max(1.7, r.hi * 1.05)), xlab: '試驗／對照（對數尺度）', left: 55, extra: p => { p.v(.8).v(1.25); } })], stats: [['90% CI', `${pct(r.lo, 2)} 至 ${pct(r.hi, 2)}`], ['TOST p 值', pv(r.p)], ['結論', ok ? '符合 80.00 至 125.00%' : '未符合']], say: ok ? '' : '未符合不代表兩製劑不相等；也可能是個體內變異大而人數不足。' }; }
   }],
   r: T`# 不劣性：Newcombe（Wilson）區間
 x <- c(172, 170); n <- c(200, 200); M <- 0.10

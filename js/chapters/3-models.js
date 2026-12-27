@@ -1,6 +1,6 @@
 /* 第三篇：關聯與模型 */
 (() => {
-const { f, pv, pct, ci, nums, binary, same, Plot, curve, forest } = UI, S = Stats, T = String.raw;
+const { esc, f, pv, pct, ci, nums, groups, binary, same, Plot, curve, forest } = UI, S = Stats, T = String.raw;
 const CRCL = '35, 48, 52, 60, 71, 80, 88, 95, 104, 118', CL = '2.1, 2.9, 2.7, 3.6, 3.9, 4.8, 4.6, 5.5, 5.7, 6.9';
 const range = (a, pad = .08) => { const lo = Math.min(...a), hi = Math.max(...a), d = (hi - lo || 1) * pad; return [lo - d, hi + d]; };
 const add1 = x => x.map(v => [1, v]);
@@ -69,22 +69,36 @@ plot(m, d); abline(h = mean(d) + c(-1.96, 0, 1.96) * sd(d), lty = c(2, 1, 2))`,
 });
 
 CHAPTERS.push({
-  id: 'linear', group: '關聯與模型', title: '線性迴歸', en: 'Linear regression', tags: 'simple multiple regression confounding 複迴歸 多元迴歸 干擾因子 R squared 殘差 prediction interval 共線性 交互作用 ANCOVA',
+  id: 'linear', group: '關聯與模型', title: '線性迴歸', en: 'Linear regression', tags: 'simple multiple regression confounding 複迴歸 多元迴歸 干擾因子 R squared R平方 R² 決定係數 coefficient of determination 複相關係數 殘差 prediction interval 共線性 交互作用 ANCOVA',
   intro: '以一個或多個變數預測連續結果，並在調整干擾因子後估計關聯。',
-  goals: ['解讀截距、斜率與 $R^2$', '區分平均反應的信賴區間與個人的預測區間', '說明複迴歸如何調整干擾因子'],
+  goals: ['解讀截距與斜率，並分辨 $R$ 與 $R^2$', '區分平均反應的信賴區間與個人的預測區間', '說明複迴歸如何調整干擾因子'],
   plain: T`<p>線性迴歸就是<strong>在散布圖上畫一條最貼近所有點的直線</strong>，再用這條線描述關係或做預測。</p>
 <dl class="terms">
 <dt>斜率 β₁</dt><dd>X 每增加 1 單位，Y 平均改變多少。例如斜率 0.056，表示 CrCl 每增加 1 mL/min，藥物清除率平均增加 0.056 L/h。</dd>
 <dt>截距 β₀</dt><dd>X 等於 0 時，直線預測的 Y。X 不可能為 0 時（例如體重），截距沒有實際意義。</dd>
 <dt>殘差</dt><dd>實際值與直線預測值的差距，也就是模型沒有猜中的部分。</dd>
-<dt>R²</dt><dd>Y 的差異中，模型能解釋的比例。</dd>
+<dt>R（相關係數）</dt><dd>X 與 Y 一起變動的<strong>方向與緊密程度</strong>，介於 −1 與 1。正號代表同向，負號代表反向。</dd>
+<dt>R²（決定係數，R 的平方）</dt><dd>Y 的差異中，模型能解釋的<strong>比例</strong>，介於 0 與 1。例如 R² = 0.64，表示 Y 的變異有 64% 可由模型解釋。</dd>
 <dt>信賴區間與預測區間</dt><dd>信賴區間講「<strong>這類病人的平均</strong>」在哪裡；預測區間講「<strong>下一位病人</strong>」可能在哪裡。個人比平均難猜，所以預測區間一定比較寬。</dd>
 <dt>調整 adjusted</dt><dd>讓比較更公平。若用新藥的病人剛好年紀較大，複迴歸可以估計「年齡相同時，兩種藥差多少」。它只能調整有測量到的因素。</dd>
-</dl>`,
+</dl>
+<h3>R 與 R² 差在哪裡</h3>
+<div class="tbl"><table><thead><tr><th></th><th>R</th><th>R²</th></tr></thead><tbody>
+<tr><td>回答的問題</td><td>往哪個方向、關係多緊密？</td><td>模型解釋了多少差異？</td></tr>
+<tr><td>範圍</td><td>−1 至 1</td><td>0 至 1，常寫成百分比</td></tr>
+<tr><td>看得出正負方向嗎</td><td>可以</td><td>不行，平方後負號消失</td></tr>
+<tr><td>R = 0.5 時</td><td>看起來「中等相關」</td><td>0.25，只解釋 25%</td></tr>
+<tr><td>R = −0.8 時</td><td>很強的反向關係</td><td>0.64，解釋 64%</td></tr></tbody></table></div>
+<p>因此看論文時要先確認寫的是 R 還是 R²：R = 0.7 聽起來很高，其實只解釋了約一半（49%）的差異。兩者都<strong>不代表斜率大小</strong>，也不代表因果。</p>`,
   theory: T`<h3>簡單線性迴歸</h3>
 $$y_i=\beta_0+\beta_1x_i+\varepsilon_i\qquad \varepsilon_i\sim N(0,\sigma^2)$$
 <p>最小平方法找出使殘差平方和最小的直線：</p>
 $$\hat\beta_1=\frac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sum(x_i-\bar{x})^2}\qquad \hat\beta_0=\bar{y}-\hat\beta_1\bar{x}\qquad R^2=1-\frac{SS_{\text{res}}}{SS_{\text{total}}}$$
+<h3>$R$ 與 $R^2$</h3>
+<p>只有一個 $x$ 時，$R^2$ 就是 Pearson 相關係數 $r$ 的平方，且 $r$ 的正負號與斜率相同。有多個 $x$ 時，$R$ 稱為複相關係數，是實際值與預測值的相關，介於 0 與 1，不再有方向：</p>
+$$R^2=r_{xy}^2\ (\text{簡單迴歸})\qquad R=\mathrm{corr}(y,\hat y)\ (\text{複迴歸})$$
+<p>每多放一個變數，$R^2$ 只會上升或不變。比較變數個數不同的模型時，應看調整後 $R^2$，或使用<a href="#/model-selection">AIC 與 BIC</a>：</p>
+$$R^2_{\text{adj}}=1-(1-R^2)\frac{n-1}{n-k-1}\qquad k\text{ 為自變數個數}$$
 <p>斜率的意義：$x$ 每增加一個單位，$y$ 的<strong>平均值</strong>改變 $\beta_1$。</p>
 <h3>兩種區間</h3>
 $$\text{平均反應的 CI: }\hat{y}_0\pm t\,s\sqrt{\frac1n+\frac{(x_0-\bar{x})^2}{\sum(x_i-\bar{x})^2}}$$
@@ -122,7 +136,7 @@ $$y=\beta_0+\beta_1x_1+\beta_2x_2+\dots+\beta_kx_k+\varepsilon$$
       const x = nums(v.x, 'X'), y = nums(v.y, 'Y'); same(x, y); const m = S.ols(add1(x), y), mx = S.mean(x), sx = S.sum(x.map(a => (a - mx) ** 2)), at = a => m.b[0] + m.b[1] * a, h = k => m.tc * m.s * Math.sqrt(k + 1 / x.length + (v.x0 - mx) ** 2 / sx), r = range(x), y0 = at(v.x0), fit = x.map(at);
       return { plots: [Plot({ x: r, y: range([...y, ...r.map(at)]), title: '資料與迴歸線', xlab: 'X', ylab: 'Y', h: 260 }).line(r.map(a => [a, at(a)]), 1, null).dots(x.map((a, i) => [a, y[i], `X ${a}\nY ${y[i]}`]), 1), Plot({ x: range(fit), y: range(m.res, .15), title: '殘差圖：應無明顯形狀', xlab: '預測值', ylab: '殘差', h: 200 }).h(0).dots(fit.map((a, i) => [a, m.res[i], `殘差 ${f(m.res[i], 3)}`]), 2)],
         table: { head: ['係數', '估計值', 'SE', '95% CI', '$t$', 'p 值'], rows: ['截距', '斜率'].map((n, i) => [n, f(m.b[i], 4), f(m.se[i], 4), ci(m.b[i] - m.tc * m.se[i], m.b[i] + m.tc * m.se[i], 4), f(m.t[i]), pv(m.p[i])]) },
-        stats: [['$R^2$', f(m.r2, 3)], ['調整後 $R^2$', f(m.r2adj, 3)], ['殘差 SD', f(m.s, 3)], ['$x_0$ 的預測值', f(y0, 3)], ['平均 95% CI', ci(y0 - h(0), y0 + h(0), 3)], ['個人 95% PI', ci(y0 - h(1), y0 + h(1), 3)]], say: v.x0 < Math.min(...x) || v.x0 > Math.max(...x) ? '提醒：預測點在資料範圍之外，屬於外推，結果可能不可靠。' : '' };
+        stats: [['$R$（相關係數，含方向）', f(Math.sign(m.b[1]) * Math.sqrt(m.r2), 3)], ['$R^2$（解釋的比例）', f(m.r2, 3)], ['調整後 $R^2$', f(m.r2adj, 3)], ['殘差 SD', f(m.s, 3)], ['$x_0$ 的預測值', f(y0, 3)], ['平均 95% CI', ci(y0 - h(0), y0 + h(0), 3)], ['個人 95% PI', ci(y0 - h(1), y0 + h(1), 3)]], say: v.x0 < Math.min(...x) || v.x0 > Math.max(...x) ? '提醒：預測點在資料範圍之外，屬於外推，結果可能不可靠。' : '' };
     }
   },
   r: T`crcl <- c(35, 48, 52, 60, 71, 80, 88, 95, 104, 118)
@@ -405,5 +419,99 @@ cox.zph(fit)                          # 檢查比例風險假設`,
     { q: 'HR = 0.70（95% CI 0.55 至 0.89）的正確解釋是？', o: ['治療組存活時間延長 30%', '治療組死亡人數少 30%', '在比例風險假設下，治療組任一時點的瞬時事件率約為對照組的 70%', '治療組有 70% 的人存活'], a: 2, why: 'HR 比較的是瞬時事件率，不能直接換算成存活時間或累積風險，應同時報告中位存活或特定時點的存活率。' },
     { q: '兩條 Kaplan–Meier 曲線在第 6 個月明顯交叉，最應注意什麼？', o: ['沒有影響，直接報告 HR', '比例風險假設可能不成立，單一 HR 會誤導', '樣本數一定不夠', '必須刪除第 6 個月以後的資料'], a: 1, why: '交叉代表效果隨時間改變。可考慮分段 HR、RMST 差異或特定時點的存活率，且最好在分析計畫中事先規定。' }],
   refs: ['km', 'mantel', 'cox', 'freireich', 'grambsch', 'hernan']
+});
+
+const TRUTH = { lin: ['直線', x => 4 + 6 * x], quad: ['拋物線', x => 3 + 14 * x - 11 * x * x], emax: ['Emax 曲線（先升後平）', x => 2 + 9 * x / (.15 + x)] };
+CHAPTERS.push({
+  id: 'model-selection', group: '關聯與模型', title: '模型選擇：AIC 與 BIC', en: 'Model selection with AIC and BIC', tags: '赤池資訊準則 赤池訊息量 Akaike information criterion 貝氏資訊準則 Bayesian information criterion AICc OFV 目標函數值 概似比檢定 likelihood ratio test 過度配適 overfitting NONMEM PopPK deviance',
+  intro: '在「貼近資料」與「保持簡單」之間取得平衡，從幾個候選模型中選出較合適的一個。',
+  goals: ['說明過度配適與懲罰項的意義', '計算並比較 AIC、AICc 與 BIC', '判斷何時用概似比檢定，何時用資訊準則'],
+  plain: T`<p>模型放進越多變數，一定越貼近手上的資料，但可能只是把<strong>雜訊也背了下來</strong>。就像學生把考古題答案全背熟，換一份考卷就不會了。AIC 與 BIC 的做法是：<strong>貼近資料就加分，每多用一個參數就扣分。</strong></p>
+<dl class="terms">
+<dt>過度配適 overfitting</dt><dd>模型在原本的資料上表現很好，遇到新病人卻預測不準。</dd>
+<dt>概似 likelihood</dt><dd>在這個模型下，看到手上這批資料有多合理。越大代表越貼近資料。</dd>
+<dt>−2LL</dt><dd>把概似取對數再乘以 −2，方向因此相反：<strong>越小代表越貼近資料</strong>。NONMEM 的目標函數值 OFV 就是 −2LL 加減一個常數。</dd>
+<dt>AIC 赤池資訊準則</dt><dd>−2LL 加上「2 × 參數個數」。數值越小越好，著重於預測新資料。</dd>
+<dt>BIC 貝氏資訊準則</dt><dd>和 AIC 類似，但樣本越大，每個參數扣分越重，因此偏好較簡單的模型。</dd>
+<dt>ΔAIC</dt><dd>和最佳模型的 AIC 差距。小於約 2 代表幾乎一樣好；大於約 10 代表明顯較差。</dd>
+</dl>
+<p><strong>為什麼不用 R² 選模型？</strong>多放一個變數，R² 只會上升或不變，永遠會選到最複雜的模型。</p>
+<p><strong>一句話記住：</strong>AIC 單一數值大小沒有意義，只能在同一批資料的模型之間互相比較。最小的只是「候選中較好的」，不保證是好模型。</p>`,
+  theory: T`<h3>資訊準則</h3>
+$$\mathrm{AIC}=-2\ln\hat L+2k\qquad \mathrm{BIC}=-2\ln\hat L+k\ln n$$
+$$\mathrm{AIC_c}=\mathrm{AIC}+\frac{2k(k+1)}{n-k-1}$$
+<p>$\hat L$ 為最大概似，$k$ 為估計的參數個數（含截距；線性迴歸還要算入殘差變異 $\sigma^2$），$n$ 為樣本數。$n/k$ 小於約 40 時建議用 $\mathrm{AIC_c}$。$n\ge8$ 時 $\ln n>2$，BIC 的懲罰就比 AIC 重。</p>
+<h3>差距與權重</h3>
+$$\Delta_i=\mathrm{AIC}_i-\mathrm{AIC}_{\min}\qquad w_i=\frac{e^{-\Delta_i/2}}{\sum_j e^{-\Delta_j/2}}$$
+<p>Akaike 權重 $w_i$ 表示在這組候選模型中，各模型獲得的相對支持程度，總和為 1。</p>
+<div class="tbl"><table><thead><tr><th></th><th>AIC</th><th>BIC</th></tr></thead><tbody><tr><td>目標</td><td>預測新資料的誤差最小</td><td>找出候選中最可能的模型</td></tr><tr><td>每個參數的懲罰</td><td>2</td><td>$\ln n$</td></tr><tr><td>傾向</td><td>可能稍微偏複雜</td><td>較精簡，小樣本時可能太簡單</td></tr></tbody></table></div>
+<h3>概似比檢定 Likelihood ratio test</h3>
+<p>若模型 A 是模型 B 的簡化版（巢狀，nested），可以直接檢定多出來的參數是否值得：</p>
+$$\Delta(-2LL)=-2\ln\hat L_A-(-2\ln\hat L_B)\;\sim\;\chi^2_{\,k_B-k_A}$$
+<p>增加 1 個參數時，$-2LL$（或 OFV）下降超過 3.84 相當於 $p<0.05$，超過 6.63 相當於 $p<0.01$，超過 10.83 相當於 $p<0.001$。非巢狀的模型不能用這個檢定，但可以比較 AIC 或 BIC。</p>`,
+  when: ['所有模型使用<strong>完全相同</strong>的資料與結果變數', '候選模型事先依專業知識提出', '以最大概似法估計，且概似的計算方式一致'],
+  limits: ['有缺漏值時，各模型實際分析的人數可能不同，AIC 就不能比較', '一個模型用 $y$、另一個用 $\\ln y$ 作為結果時，不能直接比較 AIC', '混合模型若固定效應不同，應以 ML 而非 REML 的概似比較', '選完模型後直接報告 p 值與 CI，會低估不確定性', '檢定變異參數是否為 0 時位在邊界，一般的 $\\chi^2$ 臨界值偏保守', '仍須檢查殘差、參數合理性與外部預測能力'],
+  example: T`<h3>哪些因素有助於預測新生兒低體重？</h3><p>R 內建的 <code>birthwt</code> 資料（189 位產婦，59 位新生兒體重低於 2.5 kg），以羅吉斯迴歸逐步加入變數：</p>
+<div class="tbl"><table><thead><tr><th>模型</th><th>$k$</th><th>−2LL</th><th>AIC</th><th>BIC</th></tr></thead><tbody>
+<tr><td>只有截距</td><td>1</td><td>234.7</td><td>236.7</td><td>239.9</td></tr>
+<tr><td>母親體重</td><td>2</td><td>228.7</td><td>232.7</td><td><strong>239.2</strong></td></tr>
+<tr><td>＋抽菸</td><td>3</td><td>224.3</td><td>230.3</td><td>240.1</td></tr>
+<tr><td>＋種族</td><td>5</td><td>215.0</td><td>225.0</td><td>241.2</td></tr>
+<tr><td>＋高血壓病史</td><td>6</td><td>208.2</td><td><strong>220.2</strong></td><td>239.7</td></tr>
+<tr><td>＋年齡</td><td>7</td><td>207.9</td><td>221.9</td><td>244.6</td></tr></tbody></table></div>
+<ul><li>−2LL 一路下降，但加入年齡只下降 0.4，不足以抵銷懲罰，AIC 因此變大。</li><li>AIC 選擇含高血壓病史的模型。BIC 懲罰較重，選擇只有母親體重的模型，但與前者只差 0.5，幾乎不分高下。</li><li>概似比檢定：加入高血壓病史，−2LL 下降 6.77，自由度 1，$p=0.009$。</li></ul>
+<p>兩個準則結論不同很常見。應回到研究目的：重視預測可參考 AIC，希望模型精簡可參考 BIC，已知重要的干擾因子則不論數值都應保留。</p>
+<h3>PopPK 的應用</h3><p>比較一室與二室模式、是否納入共變量時，常同時看 OFV 下降量、AIC/BIC、參數精確度與診斷圖，不會只憑一個數字決定。</p>`,
+  lab: {
+    title: '模型越複雜越好嗎', desc: '資料由你選的真實關係加上隨機誤差產生，再以 1 至 6 次多項式配適。提高次數，看曲線何時開始追著雜訊跑。',
+    inputs: [{ id: 't', type: 'select', label: '真實關係', value: 'quad', options: Object.entries(TRUTH).map(([k, q]) => [k, q[0]]) }, { id: 'd', label: '多項式次數', min: 1, max: 6, step: 1, value: 2 }, { id: 'n', label: '樣本數', min: 15, max: 200, step: 5, value: 60 }, { id: 's', label: '隨機誤差 SD', min: .5, max: 4, step: .5, value: 1.5 }, { id: 'seed', type: 'button', label: '重新抽樣' }],
+    run(v) {
+      const u = S.rng(v.seed * 6841), g = TRUTH[v.t][1], x = [...Array(v.n)].map(() => u()), y = x.map(a => g(a) + u.norm(0, v.s)), row = (a, d) => [...Array(d + 1)].map((_, j) => (2 * a - 1) ** j), grid = curve(g, 0, 1, 100);
+      const ms = [1, 2, 3, 4, 5, 6].map(d => { const m = S.ols(x.map(a => row(a, d)), y), sse = S.sum(m.res.map(e => e * e)), at = a => row(a, d).reduce((s, q, j) => s + q * m.b[j], 0); return { d, at, r2: m.r2, err: Math.sqrt(S.mean(grid.map(([a, b]) => (at(a) - b) ** 2)) + v.s ** 2), ...S.ic(v.n * (Math.log(2 * Math.PI * sse / v.n) + 1), d + 2, v.n) }; });
+      const low = k => ms.reduce((a, b) => b[k] < a[k] ? b : a), best = { aic: low('aic'), bic: low('bic'), err: low('err') }, del = k => ms.map(m => [m.d, m[k] - best[k][k]]), now = ms[v.d - 1], top = Math.max(6, Math.min(40, Math.max(...del('aic').concat(del('bic')).map(p => p[1])) * 1.1)), yr = range([...y, ...grid.map(p => p[1])], .1);
+      return { plots: [Plot({ x: [0, 1], y: yr, title: '資料與配適曲線', xlab: 'X', ylab: 'Y', h: 280 }).line(grid, 2, '真實關係', { dash: true, hover: false }).line(curve(now.at, Math.min(...x), Math.max(...x), 150), 1, `${v.d} 次多項式`, { hover: false }).dots(x.map((a, i) => [a, y[i], `X ${f(a)}\nY ${f(y[i])}`]), 3, null, 3.5), Plot({ x: [.7, 6.3], y: [-.04 * top, top], xt: [1, 2, 3, 4, 5, 6], title: '與最佳模型的差距（0 為最佳）', xlab: '多項式次數', ylab: 'ΔAIC 或 ΔBIC', h: 230 }).line(del('aic'), 1, 'ΔAIC').line(del('bic'), 2, 'ΔBIC').v(v.d)],
+        stats: [['AIC 選擇', best.aic.d + ' 次'], ['BIC 選擇', best.bic.d + ' 次'], ['$R^2$ 最高', '6 次'], ['預測新資料最準', best.err.d + ' 次'], [`${v.d} 次的 $R^2$`, f(now.r2, 3)], [`${v.d} 次的 AIC`, f(now.aic, 1)], [`${v.d} 次的預測誤差`, f(now.err)]],
+        say: `<strong>白話解讀：</strong>$R^2$ 一定是最複雜的 6 次最高，但預測新資料最準的是 ${best.err.d} 次。AIC 選 ${best.aic.d} 次、BIC 選 ${best.bic.d} 次。多按幾次「重新抽樣」，會發現 AIC 與 BIC 偶爾也會選錯，它們是參考，不是標準答案。` };
+    }
+  },
+  calc: [{
+    title: 'AIC 與 BIC 比較工具', desc: '每行一個模型，格式為「名稱: −2LL, 參數個數」。−2LL 可直接填 NONMEM 的 OFV，但所有模型必須使用同一批資料。',
+    inputs: [{ id: 'm', type: 'area', rows: 4, label: '候選模型', value: '一室模式: 1250.4, 5\n二室模式: 1231.9, 7\n三室模式: 1229.8, 9' }, { id: 'n', type: 'number', label: '樣本數 $n$', value: 180, min: 2, int: true }],
+    run(v) {
+      const ms = groups(v.m).map(g => { if (g.x.length !== 2 || !Number.isInteger(g.x[1]) || g.x[1] < 1) throw new Error(`「${g.name}」需要兩個數字：−2LL 與參數個數（正整數）`); return { name: g.name, m2: g.x[0], k: g.x[1], ...S.ic(g.x[0], g.x[1], v.n) }; }), min = Math.min(...ms.map(m => m.aic)), w = ms.map(m => Math.exp(-(m.aic - min) / 2)), W = S.sum(w), a = ms.find(m => m.aic === min), b = ms.reduce((p, q) => q.bic < p.bic ? q : p), near = ms.filter(m => m !== a && m.aic - min < 2).map(m => m.name);
+      return { table: { head: ['模型', '−2LL', '$k$', 'AIC', 'AICc', 'BIC', 'ΔAIC', 'Akaike 權重'], rows: ms.map((m, i) => [m.name, f(m.m2, 1), m.k, f(m.aic, 1), f(m.aicc, 1), f(m.bic, 1), f(m.aic - min, 1), pct(w[i] / W)]) },
+        say: `<strong>白話解讀：</strong>AIC 最小的是「${esc(a.name)}」，BIC 最小的是「${esc(b.name)}」${a === b ? '，兩者一致。' : '，兩者不同，請依研究目的與臨床合理性判斷。'}${near.length ? `「${esc(near.join('、'))}」與最佳模型的 ΔAIC 小於 2，幾乎一樣好。` : ''}<br>族群模型的 BIC 該用觀察值數或病人數當 $n$，不同軟體做法不一，請註明。` };
+    }
+  }, {
+    title: '概似比檢定計算器', desc: '只適用於巢狀模型：簡單模型必須是複雜模型的特例。',
+    inputs: [{ id: 'a', type: 'number', label: '簡單模型的 −2LL 或 OFV', value: 1250.4 }, { id: 'b', type: 'number', label: '複雜模型的 −2LL 或 OFV', value: 1231.9 }, { id: 'k', type: 'number', label: '多出的參數個數', value: 2, min: 1, max: 100, int: true }],
+    run(v) { const d = v.a - v.b; if (d < 0) throw new Error('複雜模型的 −2LL 不應高於簡單模型；請確認兩者是否填反，或複雜模型是否未收斂'); const p = S.chiSf(d, v.k); return { stats: [['−2LL 下降量', f(d)], ['自由度', v.k], ['p 值', pv(p)], ['p < 0.05 所需下降量', f(S.chiUp(.05, v.k))]], say: `<strong>白話解讀：</strong>${p < .05 ? '多出的參數讓模型明顯更貼近資料。' : '多出的參數帶來的改善不明顯，較簡單的模型可能就足夠。'}` }; }
+  }],
+  r: T`library(MASS)   # R 內建的推薦套件，含 birthwt 資料
+d <- within(birthwt, { race <- factor(race); smoke <- factor(smoke); ht <- factor(ht) })
+
+m1 <- glm(low ~ lwt, binomial, d)
+m2 <- glm(low ~ lwt + smoke + race, binomial, d)
+m3 <- glm(low ~ lwt + smoke + race + ht, binomial, d)
+m4 <- glm(low ~ lwt + smoke + race + ht + age, binomial, d)
+
+AIC(m1, m2, m3, m4)
+BIC(m1, m2, m3, m4)
+
+# Akaike 權重
+a <- AIC(m1, m2, m3, m4)$AIC
+round(exp(-(a - min(a)) / 2) / sum(exp(-(a - min(a)) / 2)), 3)
+
+# 巢狀模型的概似比檢定
+anova(m2, m3, test = "Chisq")
+
+# 自己計算
+ll <- logLik(m3); k <- attr(ll, "df"); n <- nobs(m3)
+c(AIC = -2 * c(ll) + 2 * k, BIC = -2 * c(ll) + k * log(n))`,
+  quiz: [
+    { q: '模型 A 的 AIC 為 210，模型 B 為 225（同一批資料）。正確的解讀是？', o: ['B 較好，因為數值較大', 'A 獲得明顯較多支持', 'A 一定是正確的模型', '兩者差不多'], a: 1, why: 'AIC 越小越好，差距 15 相當大。但這只代表 A 比 B 好，不保證 A 就是正確的模型。' },
+    { q: '在模型中加入一個完全無關的隨機變數，通常會發生什麼？', o: ['$R^2$ 下降', '−2LL 上升', '−2LL 略降，AIC 通常上升', 'AIC 一定下降'], a: 2, why: '多一個參數總會更貼近資料一點，但改善量通常小於懲罰 2，因此 AIC 多半上升。' },
+    { q: 'PopPK 模型加入一個共變量（多 1 個參數），OFV 由 1500.0 降為 1498.0。應如何判斷？', o: ['下降未達 3.84，改善未達 p < 0.05', '只要下降就該納入', '下降 2 等於 p = 0.02', '無法比較'], a: 0, why: '1 個自由度的 5% 臨界值為 3.84。下降 2.0 對應的 p 約為 0.16。' }],
+  refs: ['akaike', 'schwarz', 'burnham', 'bauer', 'hosmer']
 });
 })();
